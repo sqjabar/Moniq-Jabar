@@ -1,6 +1,6 @@
 
 // rows: [branch,unit,nik,score,catClass,catIdx,month] month:0=bulan lalu,1=bulan ini
-const R=D.rows,S=D.siad,CATS=D.cats,MN=D.mn;const ML=[31,30,31,30],DCUT=MN.map((m,i)=>{const d=Math.max(0,...R.filter(r=>r[6]==i).map(r=>r[9]));return d<ML[i]||i==MN.length-1?d:99});
+const MFULL=m=>({Agu:'Agustus',Sep:'September',Okt:'Oktober',Nov:'November',Des:'Desember'})[m]||m;const R=D.rows,S=D.siad,CATS=D.cats,MN=D.mn;const ML=[31,30,31,30,31],DCUT=MN.map((m,i)=>{const d=Math.max(0,...R.filter(r=>r[6]==i).map(r=>r[9]));return d<ML[i]?d:99});
 const EX={};
 const st={m:2,b:'ALL',u:'ALL',s:'cs',sort:{t2:['n',-1],t3:['n',-1],t1:['n',-1],t4:['n',-1]}};
 const $=i=>document.getElementById(i);
@@ -78,7 +78,7 @@ async function exportXlsx(){
  await saveFile('tNPS_Jabar_'+tag+'.xlsx',new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
 }
 Object.assign(st.sort,{tt1:['n',-1],tt2:['n',-1],tt3:['n',-1],tt4:['n',-1]});st.tm=2;st.tl=6;
-const TCUT=T.m.map((m,i)=>{const d=Math.max(0,...T.rows.filter(r=>r[2]==i).map(r=>r[9]));return d<ML[i]||i==T.m.length-1?d:99});const tpl=m=>{const c=TCUT[m+1],b=T.m[m];return c<ML[m]?b+' (1–'+c+')':b};
+const TCUT=T.m.map((m,i)=>{const d=Math.max(0,...T.rows.filter(r=>r[2]==i).map(r=>r[9]));return d<ML[i]?d:99});const tpl=m=>{const c=TCUT[m+1],b=T.m[m];return c<ML[m]?b+' (1–'+c+')':b};
 const isTC=r=>st.tm=='all'||r[2]==st.tm,isTP=r=>st.tm!='all'&&st.tm>0&&r[2]==st.tm-1&&r[9]<=TCUT[st.tm];
 const tbase=()=>T.rows.filter(r=>(st.b=='ALL'||T.br[r[0]]==st.b)&&(st.u=='ALL'||T.un[r[1]]==st.u));
 function tg(rs){const n=rs.length;let cl=0,isl=0,osl=0;for(const r of rs){if(r[3])cl++;if(r[4]==0)isl++;else if(r[4]==1)osl++}return{n,cl,op:n-cl,isl,osl,pc:n?cl/n*100:null,sla:isl+osl?isl/(isl+osl)*100:null}}
@@ -112,7 +112,7 @@ function renderLP(){
 function tdaily(id,base,mi,mn){
  const el=$(id),hd=$(id+'h');if(hd)hd.textContent=(st.u!='ALL'?st.u:st.b!='ALL'?'Branch '+st.b:'Jabar');
  if(mi=='all'){el.innerHTML='<p class="note">Pilih satu bulan untuk melihat trend harian.</p>';return}
- const ML=[31,30,31,30],cnt=(m,f)=>{const a=new Array(ML[m]+1).fill(0);base.forEach(r=>{if(r[2]==m&&f(r))a[r[9]]++});return a};
+ const ML=[31,30,31,30,31],cnt=(m,f)=>{const a=new Array(ML[m]+1).fill(0);base.forEach(r=>{if(r[2]==m&&f(r))a[r[9]]++});return a};
  const c=cnt(mi,r=>true),p=mi>0?cnt(mi-1,r=>true):null,last=Math.max(0,...base.filter(r=>r[2]==mi).map(r=>r[9])),nd=ML[mi];
  const W=1120,H=270,L=44,R=12,T=26,B=40,cw=(W-L-R)/nd,mx=Math.max(1,...c,...(p||[0]))*1.15,Y=v=>T+(H-T-B)*(1-v/mx);
  const dow=d=>new Date(2026,7+mi,d).getDay(),dn=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
@@ -132,7 +132,7 @@ function renderT(){
  const per=st.tm=='all'?T.m[0]+'–'+T.m[T.m.length-1]:T.m[st.tm];
  const kc=(t,v,s)=>`<div class="card kpi"><div class="t">${t} · ${per}</div><div class="v">${v}</div><div class="note">${s}</div></div>`;
  const pc=(x,y)=>hp&&y?`<span class="dl ${x>=y?'pos':'neg'}">${x>=y?'▲ +':'▼ '}${((x-y)/y*100).toFixed(1)}%</span>`:'';
- tdaily('tdl',b,st.tm,['Agu','Sep','Okt','Nov']);
+ tdaily('tdl',b,st.tm,T.m);
  $('tkpi').innerHTML=kc('🎫 Total tiket',a.n,hp?`${pm}: ${o.n} · MoM ${pc(a.n,o.n)}`:'Semua bulan digabung')
   +kc('✅ Closing',`${a.cl} <span style="font-size:15px">${f0(a.pc)}</span>`,`Open: ${a.op}`+(hp?` · ${pm}: ${o.cl} (${f0(o.pc)})`:''))
   +kc('⏱️ % in SLA',f0(a.sla),`ISL ${a.isl} · OSL ${a.osl}`+(hp?` · ${pm}: ${f0(o.sla)} · MoM ${dl(dv(a.sla,o.sla))}`:''))
@@ -151,9 +151,9 @@ function renderT(){
  rows=[...group(osl,nm)].map(([k,rs])=>({key:k,name:k,n:rs.length,sh:rs.length/osl.length*100,html:`<td ${cell}>${k}</td><td>${rs.length}</td><td>${f0(rs.length/osl.length*100)}</td>`})).sort((x,y)=>y.n-x.n).slice(0,10);
  tbars('tt4',rows,'Tiket OSL',1);
  renderM();renderLP();
- $('tmeta').textContent=`Sumber: Tiket_Mobile.xlsx (dibuat 1 Agu – ${TCUT[3]} Nov 2026; Okt s.d. 31 Okt, Nov s.d. ${TCUT[3]} Nov) · kolom JABAR terisi · ${cur.length} tiket pada periode ${per} · ikut filter branch dan unit_name di atas`;
+ $('tmeta').textContent=`Sumber: Tiket_Mobile.xlsx (dibuat 1 Agu – ${TCUT[T.m.length-1]} ${T.m[T.m.length-1]} 2026) · kolom JABAR terisi · ${cur.length} tiket pada periode ${per} · ikut filter branch dan unit_name di atas`;
 }
-$('tm').innerHTML=['Agustus','September','Oktober','November (1–'+TCUT[3]+' Nov, parsial)'].map((m,i)=>`<option value="${i}">${m}</option>`).join('')+'<option value="all">All Month</option>';$('tm').value='2';
+$('tm').innerHTML=T.m.map((m,i)=>`<option value="${i}">${MFULL(m)}${TCUT[i]!=99?' (1–'+TCUT[i]+' '+m+', parsial)':''}</option>`).join('')+'<option value="all">All Month</option>';$('tm').value='2';
 $('tm').onchange=e=>{st.tm=e.target.value=='all'?'all':+e.target.value;renderT()};$('tl').onchange=e=>{st.tl=+e.target.value;renderT()};
 Object.assign(st.sort,{tmx1:['ord',1],tmx2:['n',-1],tmx3:['n',-1],tmx4:['n',-1]});
 const pct=(x,y)=>y?(x-y)/y*100:null;
@@ -287,7 +287,7 @@ function renderM(){
  const b=tbase();
  let rows=T.m.map((m,i)=>{const a=tg(b.filter(r=>r[2]==i)),p=i>0?tg(b.filter(r=>r[2]==i-1&&r[9]<=TCUT[i])):null;
   const mn=p?pct(a.n,p.n):null,mcl=p?pct(a.cl,p.cl):null,mpc=p?dv(a.pc,p.pc):null,mosl=p?a.osl-p.osl:null,msla=p?dv(a.sla,p.sla):null;
-  const lb=i==2?m+' (1–31)':i==3?m+' (1–4)':m;return{key:m,name:lb,ord:i,n:a.n,mn,cl:a.cl,mcl,pc:a.pc,mpc,osl:a.osl,mosl,sla:a.sla,msla,
+  const lb=TCUT[i]!=99?m+' (1–'+TCUT[i]+')':m;return{key:m,name:lb,ord:i,n:a.n,mn,cl:a.cl,mcl,pc:a.pc,mpc,osl:a.osl,mosl,sla:a.sla,msla,
   html:`<td>${lb}</td><td>${a.n}</td><td>${fp(mn)}</td><td>${a.cl}</td><td>${fp(mcl)}</td><td>${f0(a.pc)}</td><td>${dl(mpc)}</td><td>${a.osl}</td><td>${fn(mosl,'osl')}</td><td>${f0(a.sla)}</td><td>${dl(msla)}</td>`}});
  table('tmx1',rows,[['Bulan','name'],['Tiket','n'],['MoM Tiket','mn'],['Closing','cl'],['MoM Closing','mcl'],['% Closing','pc'],['MoM % Closing','mpc'],['OSL','osl'],['MoM OSL','mosl'],['% in SLA','sla'],['MoM % in SLA','msla']]);
  $('tmx1a').innerHTML=tsvg(rows,r=>r.n,i=>mt(rows[i].mn,'%'),(v,a)=>a?Math.round(v):fi(Math.round(v)),['#8DB8EA','#CBE0F6'],false,'gtA');
@@ -323,20 +323,20 @@ async function exportTiket(){
  await saveFile('Tiket_Jabar_'+per+'.xlsx',new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
 }
 st.ff=2;Object.assign(st.sort,{ft2:['n',-1],ft3:['n',-1],ft4:['n',-1]});
-const FC=r=>st.ff=='all'||r[2]==st.ff,FCUT=F.m.map((m,i)=>{const d=Math.max(0,...F.rows.filter(r=>r[2]==i).map(r=>r[9]));return d<ML[i]||i==F.m.length-1?d:99}),FP=r=>st.ff!='all'&&st.ff>0&&r[2]==st.ff-1&&r[9]<=FCUT[st.ff],fpl=k=>{const c=FCUT[k+1];return c<ML[k]?F.m[k]+' (1–'+c+')':F.m[k]},fhp=()=>st.ff!='all'&&st.ff>0;
-const flab=i=>F.m[i]+(i==2?' (1–31)':i==3?' (1–'+FCUT[3]+')':'');
+const FC=r=>st.ff=='all'||r[2]==st.ff,FCUT=F.m.map((m,i)=>{const d=Math.max(0,...F.rows.filter(r=>r[2]==i).map(r=>r[9]));return d<ML[i]?d:99}),FP=r=>st.ff!='all'&&st.ff>0&&r[2]==st.ff-1&&r[9]<=FCUT[st.ff],fpl=k=>{const c=FCUT[k+1];return c<ML[k]?F.m[k]+' (1–'+c+')':F.m[k]},fhp=()=>st.ff!='all'&&st.ff>0;
+const flab=i=>F.m[i]+(FCUT[i]!=99?' (1–'+FCUT[i]+')':'');
 function fg(rs){const n=rs.length;let cl=0,o=0;for(const r of rs){if(r[3])cl++;if(r[4])o++}return{n,cl,osl:o,pc:n?cl/n*100:null,sla:n?(n-o)/n*100:null}}
 function fbranch(){
  const rs=F.rows.filter(r=>st.u=='ALL'||F.un[r[1]]==st.u);
  const data=F.br.map((b,i)=>{const c=F.m.map((m,k)=>rs.filter(r=>r[0]==i&&r[2]==k).length),L=F.m.length-1,pc=rs.filter(r=>r[0]==i&&r[2]==L-1&&r[9]<=FCUT[L]).length;return{name:b,c,mom:c.length>1?pct(c[L],pc):null}}).filter(d=>st.u=='ALL'||d.c.some(v=>v>0));
- EX.ftb={rows:data.map(d=>({name:d.name,a:d.c[0],b:d.c[1],c:d.c[2],d:d.c[3],mom:d.mom})),cols:[['Branch','name'],...F.m.map((m,k)=>[flab(k),'abcd'[k]]),['MoM Tiket % ('+flab(F.m.length-1)+' vs '+fpl(F.m.length-2)+')','mom']]};addXb('ftb');
+ EX.ftb={rows:data.map(d=>({name:d.name,a:d.c[0],b:d.c[1],c:d.c[2],d:d.c[3],e:d.c[4],mom:d.mom})),cols:[['Branch','name'],...F.m.map((m,k)=>[flab(k),'abcde'[k]]),['MoM Tiket % ('+flab(F.m.length-1)+' vs '+fpl(F.m.length-2)+')','mom']]};addXb('ftb');
  const W=560,H=290,pl=46,pr=12,pt=44,pb=66,n=data.length,gw=(W-pl-pr)/n,mxv=Math.max(1,...data.flatMap(d=>d.c));
  const raw=(mxv*1.1)/4,mg=Math.pow(10,Math.floor(Math.log10(raw))),hi=[1,2,2.5,5,10].find(x=>x*mg>=raw)*mg*4,Y=v=>pt+(H-pt-pb)*(1-v/hi);
- const cols=[['#9FD3B8','#D2EDE0'],['#8DB8EA','#CBE0F6'],['#A38BE0','#D3C9F2'],['#E8A27C','#F6D3BF']];
+ const cols=[['#9FD3B8','#D2EDE0'],['#8DB8EA','#CBE0F6'],['#A38BE0','#D3C9F2'],['#E8A27C','#F6D3BF'],['#EC6A6A','#F8C9C9']];
  let g='';for(let k=0;k<=4;k++){const v=hi*k/4,y=Y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" style="stroke:var(--bd)"/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="11" style="fill:var(--mu)">${Math.round(v)}</text>`}
  let defs='<defs>'+cols.map((c,k)=>`<linearGradient id="fbg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`).join('')+'</defs>';
- let body=F.m.map((m,k)=>`<rect x="${pl+k*125}" y="10" width="14" height="14" rx="4" fill="url(#fbg${k})"/><text x="${pl+k*125+20}" y="22" font-size="12.5" style="fill:var(--tx)">${flab(k)}</text>`).join('');
- const bw=Math.min(30,gw*.2),gap=4;
+ let body=F.m.map((m,k)=>`<rect x="${pl+k*(W-pl)/F.m.length}" y="10" width="14" height="14" rx="4" fill="url(#fbg${k})"/><text x="${pl+k*(W-pl)/F.m.length+20}" y="22" font-size="12.5" style="fill:var(--tx)">${flab(k)}</text>`).join('');
+ const bw=Math.min(30,gw*.8/F.m.length),gap=3;
  data.forEach((d,i)=>{const cx=pl+gw*(i+.5),tot=d.c.length*bw+(d.c.length-1)*gap;
   d.c.forEach((v,k)=>{const x=cx-tot/2+k*(bw+gap),y=Y(v);body+=`<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(2,H-pb-y)}" rx="8" fill="url(#fbg${k})"/><text x="${x+bw/2}" y="${y-6}" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--tx)">${fi(v)}</text>`});
   body+=`<text x="${cx}" y="${H-pb+20}" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:var(--tx)">${d.name}</text><text x="${cx}" y="${H-pb+38}" text-anchor="middle" font-size="12" style="fill:var(--mu)">${mt(d.mom,'%')}</text>`});
@@ -351,7 +351,7 @@ function lgtab(id,rs){
  if(!g.length)$(id).innerHTML='<p class="note">Tidak ada tiket LAPUL/GAUL pada periode dan filter ini.</p>'}
 function renderF(){
  const fb=F.rows.filter(r=>(st.b=='ALL'||F.br[r[0]]==st.b)&&(st.u=='ALL'||F.un[r[1]]==st.u)),cur=fb.filter(FC),prv=fb.filter(FP),a=fg(cur),o=fg(prv),hp=fhp(),pm=hp?fpl(st.ff-1):'';
- const per=st.ff=='all'?F.m[0]+'–'+F.m[F.m.length-1]:F.m[st.ff];tdaily('fdl',fb,st.ff,['Agu','Sep','Okt','Nov']);
+ const per=st.ff=='all'?F.m[0]+'–'+F.m[F.m.length-1]:F.m[st.ff];tdaily('fdl',fb,st.ff,F.m);
  const KC=['var(--k1)','var(--k2)','var(--k3)','var(--k4)','#7FB6D9','#D7A3D2','#E8912D','#C0392B'];let kn=0;
  const kc=(t,v,s)=>{const c=KC[kn++];return`<div class="card kpi" style="border-left-color:${c}"><div class="t">${t} · ${per}</div><div class="v">${v}</div><div class="note" style="--kc:${c}">${s}</div></div>`};
  const ar=(v,t)=>`<b style="color:var(--kc);white-space:nowrap">${v>=0?'▲':'▼'} ${t}</b>`;
@@ -373,7 +373,7 @@ function renderF(){
  ftab('ft2',bb);ftab('ft3',bb.filter(r=>r[5]==1));ftab('ft4',bb.filter(r=>r[6]==1));lgtab('ft7',bb.filter(r=>r[11]>0));
  const mk=(rs,tot)=>[...group(rs,r=>F.l3[r[7]])].map(([k,x])=>({name:k,n:x.length,sh:tot?x.length/tot*100:0})).sort((x,y)=>y.n-x.n).slice(0,10);
  fRank(cur)}
-$('ff').innerHTML=F.m.map((m,i)=>`<option value="${i}">${['Agustus','September','Oktober','November (1–'+FCUT[3]+' Nov, parsial)'][i]||m}</option>`).join('')+'<option value="all">All Month</option>';$('ff').value='2';
+$('ff').innerHTML=F.m.map((m,i)=>`<option value="${i}">${MFULL(m)}${FCUT[i]!=99?' (1–'+FCUT[i]+' '+m+', parsial)':''}</option>`).join('')+'<option value="all">All Month</option>';$('ff').value='2';
 $('ff').onchange=e=>{st.ff=e.target.value=='all'?'all':+e.target.value;renderF()};
 async function exportFixed(){
  if(noXl())return;
