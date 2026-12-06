@@ -1,38 +1,42 @@
-# MONIQ - Monitoring by SQ Jabar
+# MONIQ
 
-Dashboard statis (HTML + JS). Data dipisah ke folder `data/` supaya update cukup mengganti file data.
+Dashboard MONIQ (HTML statis). Data dipisah dari tampilan supaya mudah diperbarui lewat GitHub.
 
 ## Struktur
-```
-index.html   -> tampilan dashboard
-loader.js    -> memuat file data lalu menjalankan app.js
-app.js       -> logika dashboard
-data/        -> semua data (JSON)
-```
 
-## Isi folder data
 | File | Isi |
-|------|-----|
-| D.json  | tNPS Mobile |
-| T.json  | Tiket Mobile |
-| F.json  | tNPS Fixed |
-| TF.json | Tiket Fixed |
-| V.json  | Visit Jabar |
-| W.json  | Waiting Time |
-| CP.json | CAPS |
-| K.json  | KPI (MOMO & TOMO) |
-| H.json  | Sales Halo |
-| IH.json | Sales IndiHome |
-| OH.json | Sales ORBIT |
+|---|---|
+| `index.html` | Tampilan & logika dashboard |
+| `data/visit-detail.js` | `const D` – detail visit |
+| `data/tnps.js` | `const T` – tNPS |
+| `data/tnps-fixed-base.js` | `const F` – tNPS Fixed (base) |
+| `data/momo.js` | `const K` – MOMO |
+| `data/visit-jabar.js` | `const V` – Visit Jabar |
+| `data/sales-halo.js` | `const H` – Sales Halo |
+| `data/sales-indihome.js` | `const IH` – Sales IndiHome |
+| `data/caps.js` | `const CP` – CAPS |
+| `data/tnps-fixed.js` | `const TF` – tNPS Fixed |
+| `data/followup-tnps.js` | `const FU` – Follow-up tNPS |
+
+Setiap file data berisi satu baris `const NAMA={...};`. **Jangan ubah nama konstanta**, cukup ganti isinya.
 
 ## Cara update data
-1. Buka repo di GitHub -> folder `data`.
-2. Klik **Add file -> Upload files**, drag file JSON terbaru (nama file harus sama persis).
-3. Klik **Commit changes**. Tunggu 1-2 menit, lalu refresh dashboard.
 
-## Cara aktifkan GitHub Pages
-Settings -> Pages -> Source: *Deploy from a branch* -> Branch: `main` / folder `/ (root)` -> Save.
+1. Buka file di folder `data/` di GitHub, klik ikon pensil (Edit) atau **Add file → Upload files** untuk menimpa file.
+2. Commit ke branch `main`.
+3. GitHub Actions otomatis mendeploy ulang dalam ±1 menit.
 
-## Catatan
-- Jangan buka `index.html` langsung dengan klik dua kali (file://), karena browser memblokir pemuatan data. Gunakan GitHub Pages atau server lokal: `python -m http.server` lalu buka http://localhost:8000
-- Data berisi NIK dan skor per karyawan. Jangan taruh di repo publik.
+## Deploy ke GitHub Pages
+
+1. Buat repository baru, upload seluruh isi folder ini (termasuk `.github` dan `.nojekyll`).
+2. **Settings → Pages → Source: GitHub Actions**.
+3. Push ke `main`; situs tersedia di `https://<username>.github.io/<nama-repo>/`.
+
+## Jalankan lokal
+
+```bash
+python3 -m http.server 8000
+# buka http://localhost:8000
+```
+
+Catatan: halaman memuat library SheetJS dari CDN (cdnjs), jadi butuh internet untuk fitur ekspor Excel.
