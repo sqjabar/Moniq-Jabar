@@ -7,6 +7,7 @@ Dashboard MONIQ (HTML statis). Data dipisah dari tampilan supaya mudah diperbaru
 | File | Isi |
 |---|---|
 | `index.html` | Tampilan & logika dashboard |
+| `data/meta.js` | `const LATEST_UPDATE` – teks "Latest update" di header (ubah tiap update data) |
 | `data/visit-detail.js` | `const D` – detail visit |
 | `data/tnps.js` | `const T` – tNPS |
 | `data/tnps-fixed-base.js` | `const F` – tNPS Fixed (base) |
