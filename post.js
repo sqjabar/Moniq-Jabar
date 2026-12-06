@@ -2,11 +2,11 @@
 (function(){
  const NAV=[{sec:'MENU'},{e:'🏆',t:'KPI',p:7},{e:'🏬',t:'Visit Jabar',p:3},{e:'⏱️',t:'Waiting Time',p:4},
   {e:'📊',t:'tNPS',k:'tn',ch:[{e:'📱',t:'tNPS Mobile',p:1},{e:'🏠',t:'tNPS Fixed',p:11},{e:'📞',t:'FU tNPS Mobile',p:12},{e:'📞',t:'FU tNPS Fixed',p:16}]},
-  {e:'🎫',t:'Tiket',k:'tk',ch:[{e:'📱',t:'Tiket Mobile',p:2},{e:'📡',t:'Tiket Fixed',p:6}]},
+  {e:'🎫',t:'Tiket',k:'tk',ch:[{e:'📱',t:'Tiket Mobile',p:2},{e:'📡',t:'Tiket Fixed',p:6},{e:'⚠️',t:'Bad Ticket Jabar',p:17}]},
   {e:'🛡️',t:'CAPS',p:5},
   {e:'🧾',t:'Order',k:'or',ch:()=>[{t:'Semua Order',p:13,ot:'all',c:ORD.rows.length},...ORD.ty.map((x,i)=>({t:x,p:13,ot:i,c:ORD.rows.filter(r=>r[0]==i).length}))]},
   {e:'🧑‍💻',t:'Kawalan Admin CC',k:'ac',ch:()=>Object.keys(ACT).map(k=>({t:ACT[k][0].replace(/^create tiket$/,'Create Tiket'),p:14,as:k}))},
-  {e:'🎬',t:'Roleplay',p:15}];
+  {e:'🎬',t:'Roleplay',p:15},{e:'📋',t:'Ceklist Visit SQ',p:18}];
  const OPEN={};const nv=$('snav');
  const isOn=c=>st.p==c.p&&(c.ot===undefined||String(st.ot)==String(c.ot))&&(c.as===undefined||st.as==c.as);
  const go=c=>{showTab(c.p);if(c.ot!==undefined){st.ot=c.ot;renderOR()}if(c.as!==undefined){st.as=c.as;renderAC()}document.body.classList.remove('sno');window.scrollTo(0,0)};
@@ -27,3 +27,6 @@
  $('snb').onclick=()=>document.body.classList.toggle('sno');
  draw();
 })();
+
+;
+(function(){const SRC={1:'Source by CCM HQ',11:'Source by area',12:'Source by DSC',16:'Source by Link area',5:'Source by Retention Area',13:'Source by Utoip',4:'Source by Region',3:'Source by Region'},U=p=>{try{const t=SRC[+p];document.getElementById('srcb').style.display=t?'':'none';if(t)document.getElementById('srct').textContent=t}catch(e){}};const S=window.showTab;window.showTab=function(p){const r=S.apply(this,arguments);U(p);return r};U(st.p)})();
