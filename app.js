@@ -561,7 +561,7 @@ function renderV(){
  $('vtn').textContent=`Tren harian ${per} · tipe service: ${SVN[st.vs]}. Area abu-abu pada grafik = hari Minggu. Klik baris tabel untuk memilih entitas pada grafik (maks. 8); tanpa pilihan, grafik menampilkan 5 teratas.`;
  $('vnote').textContent='';
 }
-$('vm').innerHTML=[['0','Juli'],['1','Agustus'],['2','September'],['3','Oktober'],['4','November'+(VPART?` (1–${vlast()} Nov, parsial)`:'')],['all','All Month']].map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
+$('vm').innerHTML=V.m.map((m,i)=>[String(i),(({Jul:'Juli',Agu:'Agustus',Sep:'September',Okt:'Oktober',Nov:'November',Des:'Desember'})[m]||m)+(i==VLM&&VPART?` (1–${vlast()} ${m}, parsial)`:'')]).concat([['all','All Month']]).map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
 $('vm').onchange=e=>{const v=e.target.value;st.vm=v=='all'?'all':+v;renderV();if(window.dmSync)dmSync()};
 $('vs').onchange=e=>{st.vs=e.target.value=='all'?'all':+e.target.value;renderV()};
 $('vk').onchange=e=>{st.vk=e.target.value;renderV()};
@@ -610,7 +610,7 @@ const WBR=['Bandung','Cirebon','Soreang','Tasikmalaya'],WMD=['MOMO','TOMO'],WTP=
 W.u.forEach(x=>{if(!UBR.has(x[0]))UBR.set(x[0],WBR[x[1]])});
 st.wm=3;Object.assign(st.sort,{ww1:['name',1],ww2:['kpi',-1],ww3:['name',1],ww4:['kpi',1],ww5:['ord',1]});
 const isWC=r=>st.wm=='all'||r[1]==st.wm,isWP=r=>st.wm!='all'&&st.wm>0&&r[1]==st.wm-1;
-const wlbl=()=>st.wm=='all'?W.ms[0]+'–'+W.ms[W.ms.length-1]:W.ms[st.wm]+(st.wm==W.ms.length-1&&VPART?` (1–${vlast()})`:'');
+const wlbl=()=>st.wm=='all'?W.ms[0]+'–'+W.ms[W.ms.length-1]:W.ms[st.wm];
 const whp=()=>st.wm!='all'&&st.wm>0;
 const fi=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const wu=r=>W.u[r[0]];
@@ -1040,7 +1040,7 @@ $('fu').onchange=e=>{st.u=e.target.value;render()};$('fs').onchange=e=>{st.s=e.t
 $('rs').onclick=()=>{st.vs='all';st.vk='aktif';st.vd='br';st.vsel.clear();$('vq').value='';$('vmin').value=1;$('vcf').value='ALL';st.b='ALL';st.u='ALL';st.s='cs';$('fs').value='cs';$('fs').dataset.v='cs';sync();render();mqLatest()};
 $('fm').innerHTML=D.mn.map((m,i)=>{const k=m.split(' ')[0],F={Agu:'Agustus',Sep:'September',Okt:'Oktober',Nov:'November',Des:'Desember'}[k]||k;return[String(i),F+(DCUT[i]!=99?' (1–'+DCUT[i]+' '+k+', parsial)':'')]}).concat([['all','All Month']]).map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
 $('fm').onchange=e=>{const v=e.target.value;st.m=v=='all'?v:+v;render()};
-$('wm').innerHTML=['Juli','Agustus','September','Oktober','November'+(VPART?` (1–${vlast()} Nov, parsial)`:'')].map((m,i)=>`<option value="${i}">${m}</option>`).join('')+'<option value="all">All Month</option>';$('cm').innerHTML=[['0','Juli'],['1','Agustus'],['2','September'],['3','Oktober'],['4','November'+(CP.pr<1?' (1–'+CP.ms[4].match(/–(\d+)/)[1]+' Nov, parsial)':'')],['all','All Month']].map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');$('cm').onchange=e=>{const v=e.target.value;st.cm=v=='all'?v:+v;renderCP()};['cq','cmin'].forEach(i=>$(i).oninput=renderCP);
+$('wm').innerHTML=W.ms.map((m,i)=>`<option value="${i}">${({Jul:'Juli',Agu:'Agustus',Sep:'September',Okt:'Oktober',Nov:'November',Des:'Desember'})[m]||m}</option>`).join('')+'<option value="all">All Month</option>';$('cm').innerHTML=[['0','Juli'],['1','Agustus'],['2','September'],['3','Oktober'],['4','November'+(CP.pr<1?' (1–'+CP.ms[4].match(/–(\d+)/)[1]+' Nov, parsial)':'')],['all','All Month']].map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');$('cm').onchange=e=>{const v=e.target.value;st.cm=v=='all'?v:+v;renderCP()};['cq','cmin'].forEach(i=>$(i).oninput=renderCP);
 $('hm').innerHTML=['Juli','Agustus','September','Oktober','All Month'].map((m,i)=>`<option value="${i==4?'all':i}">${m}</option>`).join('');$('hm').onchange=e=>{const v=e.target.value;st.hm=v=='all'?v:+v;renderH()};
 $('im').innerHTML=['Juli','Agustus','September','Oktober','All Month'].map((m,i)=>`<option value="${i==4?'all':i}">${m}</option>`).join('');$('im').onchange=e=>{const v=e.target.value;st.im=v=='all'?v:+v;renderI()};
 $('om').innerHTML=['Juli','Agustus','September','Oktober','All Month'].map((m,i)=>`<option value="${i==4?'all':i}">${m}</option>`).join('');$('om').onchange=e=>{const v=e.target.value;st.om=v=='all'?v:+v;renderO()};
@@ -1359,20 +1359,20 @@ async function exportOrder(){const wb=XLSX.utils.book_new(),cur=ocur();
 
 /* ===== Kawalan Admin CC module ===== */
 st.as='ao';st.am=2;st.ab='ALL';
-const ACM=['Agustus','September','Oktober','November'],ACS=['Agu','Sep','Okt','Nov'],ACL=[31,30,31,30];
+const ACM=['Agustus','September','Oktober','November','Desember'],ACS=['Agu','Sep','Okt','Nov','Des'],ACL=[31,30,31,30,31],ACLM=ACM.length-1;
 const ACT={ao:['AO','ao'],mo:['Modoroso','mo'],tk:['create tiket','tk'],nm:['Order Non Modoroso','nm'],on:['ONTRUST','on']};
 const acp=v=>v==null||isNaN(v)?'–':v.toFixed(1)+'%',acx=(c,p)=>p?((c-p)/p*100):null,acmom=v=>v==null?'–':`<span style="color:${v>=0?'#2E7D32':'#C0392B'}">${v>=0?'▲ +':'▼ '}${v.toFixed(1)}%</span>`;
 const acBrIdx=(o)=>{const b=o.br||[];return st.ab=='ALL'?null:b.indexOf(st.ab)};
 function acBase(k){const o=ACC[k],bi=o.br?o.br.indexOf(st.ab):-1,col={ao:7,mo:6,tk:3,nm:5,on:2}[k];return o.rows.filter(r=>st.ab=='ALL'||r[col]==bi)}
 function acCur(k){return acBase(k).filter(r=>st.am=='all'||r[0]==st.am)}
-function acPrv(k){if(st.am=='all'||st.am==0)return null;const cut=st.am==3?ACC[k].nmax:99;return acBase(k).filter(r=>r[0]==st.am-1&&r[1]<=cut)}
-const acPer=k=>st.am=='all'?'Agu–Nov':ACS[st.am]+(st.am==3?` (1–${ACC[k].nmax})`:''),acPm=k=>st.am=='all'||st.am==0?'':ACS[st.am-1]+(st.am==3?` (1–${ACC[k].nmax})`:'');
+function acPrv(k){if(st.am=='all'||st.am==0)return null;const cut=st.am==ACLM&&ACC[k].nmax<ACL[ACLM]?ACC[k].nmax:99;return acBase(k).filter(r=>r[0]==st.am-1&&r[1]<=cut)}
+const acPer=k=>st.am=='all'?'Agu–'+ACS[ACLM]:ACS[st.am]+(st.am==ACLM&&ACC[k].nmax<ACL[ACLM]?` (1–${ACC[k].nmax})`:''),acPm=k=>st.am=='all'||st.am==0?'':ACS[st.am-1]+(st.am==ACLM&&ACC[k].nmax<ACL[ACLM]?` (1–${ACC[k].nmax})`:'');
 function acKpi(k,t,v,sub,c){return`<div class="card kpi" style="border-left-color:${c}"><div class="t">${t} · ${acPer(k)}</div><div class="v">${v}</div><div class="note">${sub}</div></div>`}
 function acTrend(k,rows,gfn,names,colors){
- if(st.am=='all'){const W=1120,H=260,L=48,R=12,T=26,B=40,cw=(W-L-R)/4,c=[0,1,2,3].map(m=>{const a=names.map(()=>0);rows.filter(r=>r[0]==m).forEach(r=>a[gfn(r)]++);return a}),mx=Math.max(1,...c.map(a=>a.reduce((x,y)=>x+y,0)))*1.15,Y=v=>T+(H-T-B)*(1-v/mx);
-  let g=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">`;for(let m=0;m<4;m++){let acc=0;const x=L+m*cw;c[m].forEach((v,j)=>{if(!v)return;g+=`<rect x="${x+cw*.25}" y="${Y(acc+v)}" width="${cw*.5}" height="${Y(acc)-Y(acc+v)}" fill="${colors[j]}"><title>${ACM[m]} · ${names[j]}: ${v}</title></rect>`;acc+=v});g+=`<text x="${x+cw/2}" y="${Y(acc)-5}" text-anchor="middle" font-size="12" font-weight="700" fill="#3A3A36">${fi(acc)}</text><text x="${x+cw/2}" y="${H-B+16}" text-anchor="middle" font-size="12" fill="#6B7466">${ACM[m]}${m==3?' (1–'+ACC[k].nmax+')':''}</text>`}
+ if(st.am=='all'){const W=1120,H=260,L=48,R=12,T=26,B=40,cw=(W-L-R)/ACM.length,c=ACM.map((_,m)=>m).map(m=>{const a=names.map(()=>0);rows.filter(r=>r[0]==m).forEach(r=>a[gfn(r)]++);return a}),mx=Math.max(1,...c.map(a=>a.reduce((x,y)=>x+y,0)))*1.15,Y=v=>T+(H-T-B)*(1-v/mx);
+  let g=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">`;for(let m=0;m<ACM.length;m++){let acc=0;const x=L+m*cw;c[m].forEach((v,j)=>{if(!v)return;g+=`<rect x="${x+cw*.25}" y="${Y(acc+v)}" width="${cw*.5}" height="${Y(acc)-Y(acc+v)}" fill="${colors[j]}"><title>${ACM[m]} · ${names[j]}: ${v}</title></rect>`;acc+=v});g+=`<text x="${x+cw/2}" y="${Y(acc)-5}" text-anchor="middle" font-size="12" font-weight="700" fill="#3A3A36">${fi(acc)}</text><text x="${x+cw/2}" y="${H-B+16}" text-anchor="middle" font-size="12" fill="#6B7466">${ACM[m]}${m==ACLM&&ACC[k].nmax<ACL[ACLM]?' (1–'+ACC[k].nmax+')':''}</text>`}
   return acLeg(names,colors,'Per bulan (pilih satu bulan untuk trend harian)')+g+'</svg>'}
- const m=st.am,nd=ACL[m],last=m==3?ACC[k].nmax:nd,W=1120,H=270,L=44,R=12,T=26,B=40,cw=(W-L-R)/nd,dd={};rows.forEach(r=>{(dd[r[1]]=dd[r[1]]||names.map(()=>0))[gfn(r)]++});
+ const m=st.am,nd=ACL[m],last=m==ACLM?ACC[k].nmax:nd,W=1120,H=270,L=44,R=12,T=26,B=40,cw=(W-L-R)/nd,dd={};rows.forEach(r=>{(dd[r[1]]=dd[r[1]]||names.map(()=>0))[gfn(r)]++});
  const pv=acPrv(k),pd={};if(pv)pv.forEach(r=>pd[r[1]]=(pd[r[1]]||0)+1);
  const mx=Math.max(1,...Object.values(dd).map(a=>a.reduce((x,y)=>x+y,0)),...Object.values(pd))*1.15,Y=v=>T+(H-T-B)*(1-v/mx),dow=d=>new Date(2026,7+m,d).getDay();
  let g=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">`;
@@ -1390,7 +1390,7 @@ function acSub(){const el=$('asub');el.innerHTML='<span class="sl">Report ·</sp
 function renderAC(){
  acSub();const k=st.as,o=ACC[k],cur=acCur(k),prv=acPrv(k),pm=acPm(k),n=cur.length,np=prv?prv.length:null;
  $('acttl').textContent=ACT[k][0]+(st.ab!='ALL'?' · '+st.ab:'');
- $('acmeta').textContent=`Sumber: ${ACC.src} · ${{ao:'sheet AO - 0 (tanggal: TGL ORDER)',mo:'sheet MODOROSO - 1 (tanggal: TGL ORDER)',tk:'sheet INPUT TIKET - 2 (tanggal: TANGGAL INPUT)',nm:'sheet INPUT ORDER NON MODOROSO - 6 (tanggal: TANGGAL ORDER)',on:'sheet ONTRUST ONT HVC - 5 (tanggal: TGL INPUT)'}[k]} · data s.d. ${ACC[k].nmax} Nov 2026`;
+ $('acmeta').textContent=`Sumber: ${ACC.src} · ${{ao:'sheet AO - 0 (tanggal: TGL ORDER)',mo:'sheet MODOROSO - 1 (tanggal: TGL ORDER)',tk:'sheet INPUT TIKET - 2 (tanggal: TANGGAL INPUT)',nm:'sheet INPUT ORDER NON MODOROSO - 6 (tanggal: TANGGAL ORDER)',on:'sheet ONTRUST ONT HVC - 5 (tanggal: TGL INPUT)'}[k]} · data s.d. ${ACC[k].nmax} ${ACS[ACLM]} 2026`;
  const brs=['ALL',...(o.br||[]).filter(b=>b!='(kosong)'&&b!='Lainnya')];if($('acb').dataset.k!=k){$('acb').innerHTML=brs.map(b=>`<option value="${b}">${b=='ALL'?'Semua branch':b}</option>`).join('');$('acb').dataset.k=k;if(!brs.includes(st.ab))st.ab='ALL';$('acb').value=st.ab}
  const momT=pm?` · ${pm}: ${fi(np)} · MoM ${acmom(acx(n,np))}`:'';let K='',Bd='';
  if(k=='ao'){const c=cur.filter(r=>r[3]==0),i=cur.filter(r=>r[3]==1),cp=cur.filter(r=>r[4]==0).length,cc=cur.filter(r=>r[4]==1).length;
@@ -1427,7 +1427,7 @@ function renderAC(){
   Bd=H2('🗺️','Jumlah Permintaan per Branch')+'<div class="tw" id="act2" style="max-width:900px"></div>'+H2('📆','Trend Daily Permintaan ONTRUST')+'<div id="act1"></div>';
   $('ack').innerHTML=K;$('acbody').innerHTML=Bd;$('act2').innerHTML=n?acSimple(cur,'Branch',o.br,2):'<p class="note">Tidak ada data.</p>';$('act1').innerHTML=acTrend(k,cur,r=>0,['Permintaan'],['#5B7F5A']);}
 }
-$('acm').innerHTML=ACM.map((m,i)=>`<option value="${i}">${m}${i==3?' (1–'+Math.max(...Object.values(ACC).filter(v=>v&&v.nmax).map(v=>v.nmax))+' Nov, parsial)':''}</option>`).join('')+'<option value="all">All Month</option>';$('acm').value='2';
+$('acm').innerHTML=ACM.map((m,i)=>`<option value="${i}">${m}${i==ACLM?' (1–'+Math.max(...Object.values(ACC).filter(v=>v&&v.nmax).map(v=>v.nmax))+' '+ACS[ACLM]+', parsial)':''}</option>`).join('')+'<option value="all">All Month</option>';$('acm').value=String(ACLM);st.am=ACLM;
 $('acm').onchange=e=>{const v=e.target.value;st.am=v=='all'?'all':+v;renderAC()};
 $('acb').onchange=e=>{st.ab=e.target.value;renderAC()};
 async function exportAC(){const k=st.as,o=ACC[k],cur=acCur(k),wb=XLSX.utils.book_new(),d=r=>`${r[1]} ${ACS[r[0]]} 2026`;let aoa;
@@ -1436,7 +1436,7 @@ async function exportAC(){const k=st.as,o=ACC[k],cur=acCur(k),wb=XLSX.utils.book
  if(k=='tk')aoa=[['Tgl input','Channel Petugas yang melaporkan','Branch','Jenis Keluhan'],...cur.map(r=>[d(r),o.ch[r[2]],o.br[r[3]],o.j[r[4]]])];
  if(k=='nm')aoa=[['Tgl order','Requestor','Permintaan','Status Order','Branch'],...cur.map(r=>[d(r),o.rq[r[2]],o.pm[r[3]],o.st[r[4]],o.br[r[5]]])];
  if(k=='on')aoa=[['Tgl input','Branch','Status Input'],...cur.map(r=>[d(r),o.br[r[2]],o.si[r[3]]])];
- XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),ACT[k][0].slice(0,31));await saveFile('Kawalan_Admin_CC_'+ACT[k][0].replace(/\s+/g,'_')+'_'+(st.am=='all'?'Agu-Nov':ACS[st.am])+'.xlsx',xlsxBlob(wb))}
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),ACT[k][0].slice(0,31));await saveFile('Kawalan_Admin_CC_'+ACT[k][0].replace(/\s+/g,'_')+'_'+(st.am=='all'?'Agu-'+ACS[ACLM]:ACS[st.am])+'.xlsx',xlsxBlob(wb))}
 
 
 /* ===== generic sort untuk tabel statis ===== */
