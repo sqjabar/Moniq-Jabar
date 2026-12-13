@@ -1218,7 +1218,7 @@ function renderFU(){
  // Kategori 2 x branch
  const k2=[...group(cur,r=>r.k2)].sort((x,y)=>y[1].length-x[1].length),mx2=k2.length?k2[0][1].length/cur.length*100:1,PAL=['#5B7F5A'];
  $('fu3').innerHTML=!cur.length?'<p class="note">Tidak ada FU pada periode ini.</p>':`<div style="display:flex;flex-direction:column;gap:8px;max-width:980px">`+k2.map(([k,rs],i)=>{const pc=rs.length/cur.length*100;return`<div style="display:grid;grid-template-columns:230px 1fr 120px;align-items:center;gap:12px" title="${k}: ${rs.length} dari ${cur.length} FU">
-  <div style="font-size:13.5px;text-align:right;color:var(--tx,#3A3A36)">${k}</div>
+  <div style="font-size:13.5px;text-align:right;color:var(--tx,#3A3A36)">${k}${(k||"").length>30&&!/^Lainnya/.test(k)?`<div style="font-size:12px;font-weight:700;color:#2F4F3E;margin-top:3px">🏬 ${[...new Set(rs.map(r=>r.u))].join(", ")}</div>`:""}</div>
   <div style="background:#F4EEE1;border-radius:7px;height:24px;overflow:hidden"><div style="width:${(pc/mx2*100).toFixed(1)}%;height:100%;background:${PAL[Math.min(i,PAL.length-1)]};border-radius:7px"></div></div>
   <div style="font-size:13.5px"><b>${pc.toFixed(1)}%</b> <span style="color:var(--mu)">(${rs.length} FU)</span></div></div>`}).join('')+`<div class="note" style="margin-top:2px">Total ${cur.length} FU${st.fuu!='ALL'?' · '+st.fuu:st.fub!='ALL'?' · Branch '+st.fub:' Jabar'}</div></div>`;
  // themes
