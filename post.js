@@ -69,3 +69,25 @@ $('vsub').querySelectorAll('.sb').forEach(b=>b.onclick=()=>{st.vt=b.dataset.v;re
 const R0=renderV;renderV=function(){const r=R0.apply(this,arguments);try{renderVH()}catch(e){console.error(e)}return r};
 st.vt='main';
 })();
+;
+(function(){
+const MN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const fmt=v=>v==null?'n/a':Math.round(v).toLocaleString('id-ID');
+function renderAP(){acSub();if(st.apm==null)st.apm=11;const m=+st.apm;
+ $('acttl').textContent='Productivity/ Agent';
+ $('acmeta').textContent=`Sumber: ${ACC.src.split(' + ').pop().replace(/ \(.*\)/,'')} · jumlah pekerjaan per agent Admin CC · Avg = rata-rata per bulan Jan–${m>0?MN[m-1]:'-'} 2026 (bulan yang ada datanya)`;
+ $('acb').style.display='none';$('ack').innerHTML='';
+ const C=AP.cat.map(k=>[k,AP.v[k]]);
+ const val=(o,g,mm)=>o.tot[mm]?o.c[g][mm]:null;
+ const avg=(o,g)=>{const ms=[...Array(m).keys()].filter(i=>o.tot[i]>0);return ms.length?ms.reduce((s,i)=>s+o.c[g][i],0)/ms.length:null};
+ const avgT=o=>{const ms=[...Array(m).keys()].filter(i=>o.tot[i]>0);return ms.length?ms.reduce((s,i)=>s+AP.ag.reduce((p,g)=>p+o.c[g][i],0),0)/ms.length:null};
+ const HC='background:#2F4F3E;color:#fff;font-weight:700;text-align:center;border:1px solid #FCFAF5',SC='background:#5B7F5A;color:#fff;font-weight:700;text-align:center;border:1px solid #FCFAF5';
+ let t=`<div style="display:flex;gap:10px;align-items:center;margin:4px 0 10px"><label style="font-size:12px;color:var(--mu)">Bulan <select id="apm">${MN.map((x,i)=>`<option value="${i}"${i==m?' selected':''}>${x} 2026</option>`).join('')}</select></label><span class="note">Tabel menampilkan bulan terpilih &amp; rata-rata Jan s.d. bulan sebelumnya.</span></div>`;
+ t+=`<div class="tw" id="apt"><table style="border-collapse:collapse"><thead><tr><th rowspan="2" style="${HC};min-width:150px">Nama Petugas</th>${C.map(([k,o])=>`<th colspan="2" style="${HC}">${o.l}</th>`).join('')}</tr><tr>${C.map(()=>`<th style="${SC}">${MN[m]}</th><th style="${SC}">Avg</th>`).join('')}</tr></thead><tbody>`;
+ AP.ag.forEach(g=>{t+=`<tr><td style="text-align:left;font-weight:700">${g.toUpperCase()}</td>${C.map(([k,o])=>`<td>${fmt(val(o,g,m))}</td><td style="color:var(--mu)">${fmt(avg(o,g))}</td>`).join('')}</tr>`});
+ t+=`<tr style="font-weight:700;background:var(--sf);border-top:2px solid var(--bd)"><td style="text-align:left">Total</td>${C.map(([k,o])=>{const v=o.tot[m]?AP.ag.reduce((p,g)=>p+o.c[g][m],0):null;return`<td>${fmt(v)}</td><td>${fmt(avgT(o))}</td>`}).join('')}</tr></tbody></table></div>`;
+ const lt=C.map(([k,o])=>`${o.l} s.d. ${AP.last[k]?AP.last[k].split('-').reverse().slice(0,2).join('/'):'-'}`).join(' · ');
+ t+=`<p class="note">n/a = tidak ada data pada bulan tsb di sheet sumber. Data terakhir: ${lt}. Agent: ${AP.ag.join(', ')} (Syalsya termasuk isian “ELSA”/“CACA”, Sayuliana termasuk “SAYU”).</p>`;
+ $('acbody').innerHTML=t;$('apm').onchange=e=>{st.apm=+e.target.value;renderAP()}}
+const R0=renderAC;renderAC=function(){if(st.as=='pa')return renderAP();$('acb').style.display='';return R0.apply(this,arguments)};
+})();
