@@ -1172,7 +1172,7 @@ function renderTF(){
  tfBars('tfc1',cur,0);tfBars('tfc2',cur,2);tfBars('tfc3',cur,1);tfCSR(cur);
  tfww('tfnw','p');tfww('tfnx','d');tfDV();
 }
-$('tfm').innerHTML=TF.m.map((m,i)=>`<option value="${i}">${['Agustus','September','Oktober','November'][i]}${/\(/.test(m)?' ('+m.replace(/.*\((.*)\)/,'$1')+' '+m.slice(0,3)+', parsial)':''}</option>`).join('');
+$('tfm').innerHTML=TF.m.map((m,i)=>`<option value="${i}">${['Agustus','September','Oktober','November','Desember'][i]}${/\(/.test(m)?' ('+m.replace(/.*\((.*)\)/,'$1')+' '+m.slice(0,3)+', parsial)':''}</option>`).join('');
 $('tfm').onchange=e=>{st.fm=+e.target.value;renderTF()};
 $('tfr').onclick=()=>{st.fb='ALL';st.fu='ALL';st.fn='ALL';st.fj='ALL';renderTF()};
 async function exportTF(){
@@ -1464,9 +1464,9 @@ async function exportAC(){const k=st.as,o=ACC[k],cur=acCur(k),wb=XLSX.utils.book
 
 /* ===== Roleplay module ===== */
 const RPU={"vio_dago_p1.mp4": "/_blob/2177d83aaba4d1217b5fbb50ba970d58", "vio_dago_p2.mp4": "/_blob/43addcdaf7b74e21148bbc37a2c0f4a0", "vio_dago_p3.mp4": "/_blob/a4706430713b6f1fed6fe6355570661b", "alvin_miko_p1.mp4": "/_blob/14b8de965c91fdbcf89ffb215e2d126d", "alvin_miko_p2.mp4": "/_blob/723cdaeee0b7f2a24ee8033d2bf9b97f", "andra_cirebon_p1.mp4": "/_blob/eaad0b60dbcb9233bb78bfad48c4c214", "andra_cirebon_p2.mp4": "/_blob/57eb8095e8a1f0948fb8657c52d9a92c", "yani_kuningan_p1.mp4": "/_blob/4f1b09cc7977d7fc4b4ba72784e2b2a0", "yani_kuningan_p2.mp4": "/_blob/813f2fabd2e89a19e0cd6046bd43061c", "vio_dago.jpg": "/_blob/3a5dc37a43bf68e76c6f778f3204e892", "alvin_miko.jpg": "/_blob/7584e71cd0313d4e79f23c3890d9fd9d", "andra_cirebon.jpg": "/_blob/1940d35dc3f43cfb8149f93d24ab89d2", "yani_kuningan.jpg": "/_blob/e84190fa82ec10aad70dbe061e884cb7"};
-const RP=[{"id": "vio_dago", "nm": "Violenta Poetri Galingging", "gp": "GraPARI Dago", "br": "Bandung", "nik": "", "parts": [540, 540, 533.9]}, {"id": "alvin_miko", "nm": "Alvin Pratama", "gp": "GraPARI Miko Mall Bandung", "br": "Bandung", "nik": "", "parts": [540, 324.2]}, {"id": "andra_cirebon", "nm": "Andra Ramadhan", "gp": "GraPARI Cirebon", "br": "Cirebon", "nik": "", "parts": [540, 407.2]}, {"id": "yani_kuningan", "nm": "Yani Maryani", "gp": "GraPARI Kuningan", "br": "Cirebon", "nik": "24272262", "parts": [540, 260.7]}, {"id": "tsatsa_sumedang", "nm": "Tsa Tsa Assalima", "gp": "GraPARI Sumedang", "br": "Soreang", "nik": "26289222", "parts": []}];st.rpb='ALL';
+const RP=[{"id": "vio_dago", "nm": "Violenta Poetri Galingging", "gp": "GraPARI Dago", "br": "Bandung", "nik": "", "parts": [540, 540, 533.9]}, {"id": "alvin_miko", "nm": "Alvin Pratama", "gp": "GraPARI Miko Mall Bandung", "br": "Bandung", "nik": "", "parts": [540, 324.2]}, {"id": "andra_cirebon", "nm": "Andra Ramadhan", "gp": "GraPARI Cirebon", "br": "Cirebon", "nik": "", "parts": [540, 407.2]}, {"id": "yani_kuningan", "nm": "Yani Maryani", "gp": "GraPARI Kuningan", "br": "Cirebon", "nik": "24272262", "parts": [540, 260.7]}, {"id": "tsatsa_sumedang", "nm": "Tsa Tsa Assalima", "gp": "GraPARI Sumedang", "br": "Soreang", "nik": "26289222", "parts": []}, {"id": "wita_garut", "nm": "Wita Herlina", "gp": "GraPARI Garut", "br": "Tasikmalaya", "nik": "25286674", "parts": []}];st.rpb='ALL';
 const rpt=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const RPD={vio_dago:'13X-cCqcKb0WEQPOGQkLvbbOCGOkyNmtE',alvin_miko:'1Gwkw3Y5dIoAkoCvd1WSqrnhNItNeWG2l',andra_cirebon:'14WPbJJfuoUXQ-Lzl8oeXlvDyMdC7Wksy',yani_kuningan:'1z5k_HA8gx6-CMXG0OiPhtuAAeqvWamhw',tsatsa_sumedang:'1rM_O-kOAWgP0FWITPo-GvxiJY2XU-ZPA'};
+const RPD={vio_dago:'13X-cCqcKb0WEQPOGQkLvbbOCGOkyNmtE',alvin_miko:'1Gwkw3Y5dIoAkoCvd1WSqrnhNItNeWG2l',andra_cirebon:'14WPbJJfuoUXQ-Lzl8oeXlvDyMdC7Wksy',yani_kuningan:'1z5k_HA8gx6-CMXG0OiPhtuAAeqvWamhw',tsatsa_sumedang:'1rM_O-kOAWgP0FWITPo-GvxiJY2XU-ZPA',wita_garut:'1_Mh4GV9SSKYmW05PGdfRZb6HJzH-6x1r'};
 function renderRP(){
  const L=RP.filter(v=>st.rpb=='ALL'||v.br==st.rpb),tot=L.reduce((a,v)=>a+v.parts.reduce((x,y)=>x+y,0),0);
  $('rpmeta').textContent=`${L.length} video · total durasi ${rpt(tot)} · video diputar dari Google Drive; jika tidak tampil, klik "Buka di Google Drive"`;
