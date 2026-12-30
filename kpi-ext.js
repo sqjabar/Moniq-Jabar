@@ -100,6 +100,9 @@
     var origRenderK = renderK;
     renderK = function () { origRenderK(); try { renderMoM(); } catch (e) { console.error('kpi-ext MoM:', e); } };
     renderK();
+
+    // menu Cara Hitung KPI (file terpisah)
+    var c = document.createElement('script'); c.src = 'kpi-calc.js?v=' + Date.now(); document.body.appendChild(c);
   }
 
   function metrics() {
